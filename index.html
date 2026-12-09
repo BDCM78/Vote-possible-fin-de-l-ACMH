@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SONDAGE OFFICIEL</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #080a0f;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    padding: 35px 20px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+header h1 {
+    font-size: 38px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+}
+
+header p {
+    color: #999;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+.question {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.question h2 {
+    font-size: 26px;
+    margin-bottom: 12px;
+}
+
+.question p {
+    color: #999;
+}
+
+.candidats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.candidat {
+    padding: 23px;
+    border-radius: 12px;
+    transition: .2s;
+}
+
+.jaune {
+    background: #17170e;
+    border: 2px solid #e6d000;
+}
+
+.bleu {
+    background: #111d35;
+    border: 2px solid #fff;
+}
+
+.candidat h3 {
+    font-size: 19px;
+    margin-bottom: 10px;
+}
+
+.jaune h3 {
+    color: #ffe000;
+}
+
+.bleu h3 {
+    color: white;
+}
+
+.candidat p {
+    color: #aaa;
+    line-height: 1.5;
+    margin-bottom: 18px;
+}
+
+.candidat button {
+    width: 100%;
+    border: none;
+    border-radius: 6px;
+    padding: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.jaune button {
+    background: #ffe000;
+    color: black;
+}
+
+.bleu button {
+    background: white;
+    color: #111d35;
+}
+
+.candidat button:hover:not(:disabled) {
+    transform: scale(1.02);
+}
+
+.candidat button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.candidat.selectionnee {
+    outline: 3px solid #00c878;
+}
+
+.actions {
+    text-align: center;
+    margin: 30px 0;
+}
+
+#valider {
+    background: #00c878;
+    color: #06140e;
+    border: none;
+    border-radius: 7px;
+    padding: 15px 40px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#valider:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+#message {
+    margin-top: 15px;
+    color: #aaa;
+}
+
+.resultats {
+    background: #151923;
+    padding: 28px;
+    border-radius: 12px;
+    margin-top: 45px;
+}
+
+.resultats h2 {
+    text-align: center;
+    margin-bottom: 28px;
+    letter-spacing: 2px;
+}
+
+.resultat {
+    margin-bottom: 20px;
+}
+
+.resultat-titre {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 10px;
+}
+
+.barre {
+    height: 13px;
+    background: #303541;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.progression {
+    height: 100%;
+    width: 0%;
+    transition: width .5s;
+}
+
+.progression.jaune {
+    background: #ffe000;
+}
+
+.progression.bleu {
+    background: white;
+}
+
+.total {
+    text-align: center;
+    color: #aaa;
+    margin-top: 25px;
+}
+
+footer {
+    text-align: center;
+    color: #555;
+    margin-top: 45px;
+    font-size: 12px;
+}
+
+@media(max-width: 650px) {
+    .candidats {
+        grid-template-columns: 1fr;
+    }
+
+    header h1 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>SONDAGE OFFICIEL</h1>
+    <p>Votre avis compte. Exprimez votre choix.</p>
+</header>
+
+<main class="container">
+
+    <section class="question">
+        <!-- MODIFIER LA QUESTION -->
+        <h2>Quelle est votre proposition préférée ?</h2>
+        <p>Sélectionnez une réponse puis validez votre vote.</p>
+    </section>
+
+    <section class="candidats" id="candidats"></section>
+
+    <div class="actions">
+        <button id="valider" disabled>VALIDER MON VOTE</button>
+        <p id="message" aria-live="polite"></p>
+    </div>
+
+    <section class="resultats">
+        <h2>RÉSULTATS DU SONDAGE</h2>
+        <div id="resultats"></div>
+        <p class="total">
+            Nombre total de votes : <strong id="total">0</strong>
+        </p>
+    </section>
+
+</main>
+
+<footer>
+    © 2026 — SONDAGE
+</footer>
+
+<script>
+
+// ======================================
+// CONFIGURATION SUPABASE
+// ======================================
+
+const SUPABASE_URL = "https://ufaekyiswaqwooxpqskg.supabase.co";
+
+const SUPABASE_KEY = "COLLE_TA_PUBLISHABLE_KEY_ICI";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+// ======================================
+// MODIFIER LES 10 PROPOSITIONS ICI
+// ======================================
+
+const propositions = [
+    { id: 1, nom: "Irons-nous au bout selon vous?", description: "Est ce qu'il faut accépter l'offre du Magny FC 78 sous risque d'arrêter nous même le projet?", couleur: "jaune" },
+    { id: 2, nom: "Le projet tiens-t-il assez la route selon-vous?", description: "Est ce que ce projet est pas trop <<fou>> ou est t'il plutôt crédible?", couleur: "jaune" },
+    { id: 3, nom: "Est ce que vous êtes sûr de rester jusqu'au bout du projet ACMH?", description: "Est ce que vous vous sentez capable de tenir jusqu'à la fin du projet comme dit dans la vidéo de présentation?", couleur: "jaune" },
+    { id: 4, nom: "Faut-il jeter l'éponge selon-vous?", description: "Faut-il arrêter ce projet?", couleur: "jaune" },
+    { id: 5, nom: "Vous arriverez à continuer le projet ACMH si il y en a qui partent pour Magny FC 78?", description: "Continuerez-vous si d'autres arrêterais?", couleur: "jaune" },
+    { id: 6, nom: "Avant d'avoir entendu le Magny FC 78, est ce qu'il faut accepter leur proposition selon-vous?", description: "Est ce qu'il faut les rejoindre, dans tout les cas?", couleur: "bleu" },
+    { id: 7, nom: "Avant d'avoir entendu le Magny FC 78, est ce qu'il faut refuser leur proposition selon-vous?", description: "Est ce qu'il faut ne pas les rejoindre, dans tout les cas?", couleur: "bleu" },
+    { id: 8, nom: "Si leur proposition est très intéressante vous quiterez l'ACMH?", description: "Serez vous prêt à partir si leur projet à eux est pas mal?", couleur: "bleu" },
+    { id: 9, nom: "Si leur projet est semblable au notre, vous resterez avec l'ACMH?", description: "Si l cherche à faire la même chose que nous, à quelques détails prêts, rejoindrez vous le Magny FC 78?", couleur: "bleu" },
+    { id: 10, nom: "Si leur projet est peu semblable au notre mais avec plus de visibilitée ou un autre critère que t'apprécierais, vous les rejoindrez?", description: "Si les 2 projets sont totalements diférents mais le leur a un détail dont vous appréciez vous les rejoindrez?", couleur: "bleu" }
+];
+
+// ======================================
+// AFFICHAGE
+// ======================================
+
+const candidats = document.getElementById("candidats");
+const resultats = document.getElementById("resultats");
+const valider = document.getElementById("valider");
+const message = document.getElementById("message");
+
+let choix = null;
+let dejaVote = localStorage.getItem("sondage_vote") === "oui";
+
+function element(tag, classe, texte) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+}
+
+function afficher() {
+    candidats.innerHTML = "";
+    resultats.innerHTML = "";
+
+    propositions.forEach(p => {
+        const carte = element("article", "candidat " + p.couleur);
+        carte.appendChild(element("h3", "", p.nom));
+        carte.appendChild(element("p", "", p.description));
+
+        const bouton = element("button", "", "CHOISIR");
+        bouton.type = "button";
+        bouton.disabled = dejaVote;
+        bouton.addEventListener("click", () => selectionner(p.id));
+
+        carte.appendChild(bouton);
+        candidats.appendChild(carte);
+
+        const ligne = element("div", "resultat");
+        ligne.appendChild(element("div", "resultat-titre", ""));
+
+        const titre = ligne.querySelector(".resultat-titre");
+        titre.appendChild(element("span", "", p.nom));
+        titre.appendChild(element("strong", "", "0 %"));
+
+        const barre = element("div", "barre");
+        const progression = element("div", "progression " + p.couleur);
+        progression.id = "barre-" + p.id;
+        barre.appendChild(progression);
+        ligne.appendChild(barre);
+
+        resultats.appendChild(ligne);
+    });
+
+    valider.disabled = dejaVote;
+}
+
+function selectionner(id) {
+    if (dejaVote) return;
+
+    choix = id;
+
+    document.querySelectorAll(".candidat").forEach((carte, i) => {
+        carte.classList.toggle(
+            "selectionnee",
+            propositions[i].id === id
+        );
+    });
+
+    valider.disabled = false;
+    message.textContent = "Proposition sélectionnée.";
+}
+
+// ======================================
+// ENREGISTRER LE VOTE
+// ======================================
+
+valider.addEventListener("click", async () => {
+    if (choix === null || dejaVote) return;
+
+    valider.disabled = true;
+    message.textContent = "Enregistrement du vote...";
+
+    const { error } = await db.rpc("cast_vote", {
+        p_proposition_id: choix
+    });
+
+    if (error) {
+        message.textContent = "Erreur : " + error.message;
+        valider.disabled = false;
+        return;
+    }
+
+    dejaVote = true;
+    localStorage.setItem("sondage_vote", "oui");
+
+    message.textContent = "Merci ! Votre vote a été enregistré.";
+
+    afficher();
+    chargerResultats();
+});
+
+// ======================================
+// CHARGER LES RÉSULTATS
+// ======================================
+
+async function chargerResultats() {
+    const { data, error } = await db.rpc("get_results");
+
+    if (error) {
+        message.textContent = "Impossible de charger les résultats.";
+        return;
+    }
+
+    const total = data.reduce(
+        (somme, p) => somme + Number(p.total_votes), 0
+    );
+
+    document.getElementById("total").textContent = total;
+
+    propositions.forEach(p => {
+        const resultat = data.find(r => r.proposition_id === p.id);
+        const nombre = resultat ? Number(resultat.total_votes) : 0;
+
+        const pourcentage = total > 0
+            ? nombre / total * 100
+            : 0;
+
+        const ligne = [...resultats.children].find(
+            e => e.querySelector("#barre-" + p.id)
+        );
+
+        if (!ligne) return;
+
+        ligne.querySelector(".resultat-titre strong").textContent =
+            nombre + " vote(s) — " + pourcentage.toFixed(1) + " %";
+
+        ligne.querySelector("#barre-" + p.id).style.width =
+            pourcentage + "%";
+    });
+}
+
+// ======================================
+// DÉMARRAGE + ACTUALISATION
+// ======================================
+
+afficher();
+chargerResultats();
+
+setInterval(chargerResultats, 10000);
+
+</script>
+
+</body>
+</html>
