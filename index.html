@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -6,84 +7,129 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SONDAGE OFFICIEL — ACMH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#080a0f;color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding:35px 20px}
-header{text-align:center;margin-bottom:38px}
-header h1{font-size:clamp(25px,5vw,38px);letter-spacing:4px;margin-bottom:12px}
-header p,.sous-titre{color:#999;font-size:14px}
-.container{max-width:900px;margin:auto}
-.progression-haut{height:7px;background:#303541;border-radius:20px;overflow:hidden;margin:0 auto 15px;max-width:700px}
-.progression-haut div{height:100%;width:0;background:#ffe000;transition:width .3s}
-.compteur{text-align:center;color:#aaa;font-size:13px;margin-bottom:25px}
-.question{background:#151923;border:2px solid #e6d000;border-radius:14px;padding:30px 25px;text-align:center;margin-bottom:22px}
-.question.bleu{border-color:#fff}
-.question h2{font-size:clamp(20px,3vw,27px);margin-bottom:14px;line-height:1.35}
-.question p{color:#aaa;line-height:1.6}
-.choix{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:22px 0}
-.choix button,.action button{border:0;border-radius:8px;padding:17px;font-size:17px;font-weight:bold;cursor:pointer;transition:transform .15s,opacity .15s}
-.choix button:hover:not(:disabled),.action button:hover:not(:disabled){transform:translateY(-2px)}
+body{background:#080a0f;color:white;font-family:Arial,sans-serif;min-height:100vh;padding:30px 18px}
+header{text-align:center;margin-bottom:35px}
+header h1{font-size:clamp(26px,5vw,38px);letter-spacing:4px;margin-bottom:10px}
+header p,.gris{color:#999;font-size:14px}
+.container{max-width:850px;margin:auto}
+.panel{background:#151923;border-radius:13px;padding:25px;margin-bottom:22px}
+.identite{text-align:center}
+details{text-align:left;margin:20px auto;max-width:400px;background:#202532;border-radius:9px;padding:15px}
+summary{cursor:pointer;font-weight:bold}
+select{width:100%;margin-top:15px;padding:13px;border-radius:6px;background:#080a0f;color:white;border:1px solid #555;font-size:15px}
+button{border:0;border-radius:7px;padding:14px 22px;font-weight:bold;cursor:pointer;transition:.2s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.principal{background:#00c878;color:#06140e}
+.choix{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
 #oui{background:#ffe000;color:#080808}
-#non{background:#fff;color:#111d35}
-button:disabled{opacity:.45;cursor:not-allowed}
-.action{text-align:center;margin:20px 0}
-.action button{background:#00c878;color:#06140e;padding:14px 30px}
-#message{margin-top:14px;color:#bbb;line-height:1.5;min-height:20px}
-.resultat-question,.resultats-fin{background:#151923;border-radius:12px;padding:24px;margin-top:25px}
-.resultat-question h3,.resultats-fin h2{text-align:center;margin-bottom:20px;letter-spacing:1px}
-.ligne-resultat{margin:16px 0}
-.titre-resultat{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:14px}
-.barre{height:13px;background:#303541;border-radius:20px;overflow:hidden}
-.remplissage{height:100%;width:0;transition:width .4s}
-.remplissage.oui{background:#ffe000}
-.remplissage.non{background:#fff}
-.total{text-align:center;color:#aaa;margin-top:18px;font-size:13px}
+#non{background:white;color:#111d35}
+.question{border:2px solid #e6d000;text-align:center;padding:30px 22px}
+.question.bleu{border-color:white}
+.question h2{font-size:clamp(20px,3vw,27px);line-height:1.4;margin-bottom:14px}
+.question p{color:#aaa;line-height:1.6}
+.compteur{text-align:center;color:#aaa;margin-bottom:15px;font-size:13px}
+.progression{height:7px;background:#303541;border-radius:20px;overflow:hidden;margin-bottom:15px}
+.progression div{height:100%;background:#ffe000;transition:width .3s}
+.actions{text-align:center;margin:20px 0}
+#message{text-align:center;color:#aaa;margin-top:12px;min-height:20px;line-height:1.5}
 .cache{display:none!important}
-.resume-item{background:#202532;padding:17px;border-radius:9px;margin:13px 0}
-.resume-item h3{font-size:16px;line-height:1.4;margin-bottom:12px}
-.resume-item .petit{font-size:13px;color:#aaa;margin-bottom:10px}
-footer{text-align:center;color:#555;margin-top:42px;font-size:12px}
-@media(max-width:600px){body{padding:25px 14px}.question{padding:24px 17px}.choix{gap:10px}.choix button{padding:15px 8px}}
+.resultat{margin:15px 0}
+.resultat-titre{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:7px}
+.barre{height:12px;background:#303541;border-radius:20px;overflow:hidden}
+.remplissage{height:100%;transition:width .4s}
+.oui-barre{background:#ffe000}
+.non-barre{background:white}
+.resume{background:#202532;border-radius:9px;padding:18px;margin:14px 0}
+.resume h3{font-size:16px;line-height:1.4;margin-bottom:12px}
+.resume p{color:#aaa;font-size:13px;margin-bottom:12px}
+.reponse-perso{color:#ffe000!important;font-weight:bold}
+.total{text-align:center;color:#aaa;margin-top:18px;font-size:13px}
+footer{text-align:center;color:#555;margin-top:40px;font-size:12px}
+@media(max-width:550px){.panel{padding:18px}.question{padding:23px 15px}.choix{gap:9px}.choix button{padding:14px 5px}}
 </style>
 </head>
+
 <body>
 <header>
-  <h1>SONDAGE OFFICIEL</h1>
-  <p>Votre avis compte. Répondez à chaque question une par une.</p>
+<h1>SONDAGE OFFICIEL</h1>
+<p>Votre avis compte. Exprimez-vous sur l'avenir de l'ACMH.</p>
 </header>
 
 <main class="container">
-  <div id="zone-question">
-    <div class="progression-haut"><div id="progression-haut"></div></div>
-    <p class="compteur" id="compteur"></p>
-    <section class="question" id="carte-question">
-      <h2 id="titre-question"></h2>
-      <p id="description-question"></p>
-    </section>
 
-    <div class="choix" id="zone-choix">
-      <button id="oui" type="button">OUI</button>
-      <button id="non" type="button">NON</button>
-    </div>
+<!-- IDENTIFICATION -->
+<section class="panel identite" id="identification">
+<h2>QUI ÊTES-VOUS ?</h2>
+<p class="gris" style="margin-top:10px">Choisissez votre nom pour commencer le sondage.</p>
 
-    <div class="action">
-      <button id="suivant" type="button" class="cache">QUESTION SUIVANTE</button>
-      <p id="message" aria-live="polite"></p>
-    </div>
+<details open>
+<summary>CHOISIR MON NOM</summary>
+<select id="nom">
+<option value="">Sélectionner un nom...</option>
+<option>Alexandre</option>
+<option>Mathéo</option>
+<option>Dylan</option>
+<option>Lucas</option>
+<option>Mathisse</option>
+<option>Nohan</option>
+<option>Timéo</option>
+</select>
+<p class="gris" id="etat-noms" style="margin-top:12px"></p>
+</details>
 
-    <section class="resultat-question cache" id="resultat-question">
-      <h3>RÉSULTATS DE CETTE QUESTION</h3>
-      <div id="barres-question"></div>
-      <p class="total" id="total-question"></p>
-    </section>
-  </div>
+<button class="principal" id="commencer">COMMENCER LE SONDAGE</button>
+<p id="message-identite" class="gris" style="margin-top:15px"></p>
+</section>
 
-  <section class="resultats-fin cache" id="ecran-fin">
-    <h2>RÉCAPITULATIF DES RÉSULTATS</h2>
-    <p class="sous-titre" style="text-align:center;margin-bottom:22px">Merci d'avoir répondu aux 10 questions.</p>
-    <div id="tous-resultats"></div>
-    <p class="total" id="total-general"></p>
-  </section>
+<!-- QUESTIONS -->
+<section id="zone-questions" class="cache">
+<div class="progression"><div id="progression-haut"></div></div>
+<p class="compteur" id="compteur"></p>
+
+<section class="panel question" id="carte-question">
+<h2 id="titre-question"></h2>
+<p id="description-question"></p>
+</section>
+
+<div class="choix">
+<button id="oui">OUI</button>
+<button id="non">NON</button>
+</div>
+
+<p id="etat-reponse" class="gris" style="text-align:center"></p>
+
+<div class="actions">
+<button class="principal cache" id="suivant">QUESTION SUIVANTE</button>
+<p id="message"></p>
+</div>
+
+<section class="panel cache" id="resultats-question">
+<h3 style="text-align:center;margin-bottom:20px">RÉSULTATS DE LA QUESTION</h3>
+<div id="barres-question"></div>
+<p class="total" id="total-question"></p>
+</section>
+</section>
+
+<!-- FIN -->
+<section class="panel cache" id="ecran-fin">
+<h2 style="text-align:center;margin-bottom:12px">SONDAGE TERMINÉ</h2>
+<p class="gris" style="text-align:center">Merci pour ta participation, <strong id="nom-fin"></strong> !</p>
+
+<div id="mes-reponses" style="margin-top:25px"></div>
+
+<button class="principal" id="modifier" style="display:block;margin:25px auto 10px">
+MODIFIER MES RÉPONSES
+</button>
+
+<h2 style="text-align:center;margin:35px 0 20px">RÉSULTATS GÉNÉRAUX</h2>
+<div id="resultats-generaux"></div>
+<p class="total" id="total-general"></p>
+</section>
+
 </main>
 
 <footer>© 2026 — SONDAGE ACMH</footer>
@@ -91,172 +137,315 @@ footer{text-align:center;color:#555;margin-top:42px;font-size:12px}
 <script>
 const SUPABASE_URL = "https://ufaekyiswaqwooxpqskg.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fNEKiMvViQgxP5r2Ckz4dg_UmAUKlq3";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const questions = [
-  {id:1, nom:"Irons-nous au bout selon vous?", description:"Est ce qu'il faut accépter l'offre du Magny FC 78 sous risque d'arrêter nous même le projet?", couleur:"jaune"},
-  {id:2, nom:"Le projet tiens-t-il assez la route selon-vous?", description:"Est ce que ce projet est pas trop <<fou>> ou est t'il plutôt crédible?", couleur:"jaune"},
-  {id:3, nom:"Est ce que vous êtes sûr de rester jusqu'au bout du projet ACMH?", description:"Est ce que vous vous sentez capable de tenir jusqu'à la fin du projet comme dit dans la vidéo de présentation?", couleur:"jaune"},
-  {id:4, nom:"Faut-il jeter l'éponge selon-vous?", description:"Faut-il arrêter ce projet?", couleur:"jaune"},
-  {id:5, nom:"Vous arriverez à continuer le projet ACMH si il y en a qui partent pour Magny FC 78?", description:"Continuerez-vous si d'autres arrêterais?", couleur:"jaune"},
-  {id:6, nom:"Avant d'avoir entendu le Magny FC 78, est ce qu'il faut accepter leur proposition selon-vous?", description:"Est ce qu'il faut les rejoindre, dans tout les cas?", couleur:"bleu"},
-  {id:7, nom:"Avant d'avoir entendu le Magny FC 78, est ce qu'il faut refuser leur proposition selon-vous?", description:"Est ce qu'il faut ne pas les rejoindre, dans tout les cas?", couleur:"bleu"},
-  {id:8, nom:"Si leur proposition est très intéressante vous quiterez l'ACMH?", description:"Serez vous prêt à partir si leur projet à eux est pas mal?", couleur:"bleu"},
-  {id:9, nom:"Si leur projet est semblable au notre, vous resterez avec l'ACMH?", description:"Si l cherche à faire la même chose que nous, à quelques détails prêts, rejoindrez vous le Magny FC 78?", couleur:"bleu"},
-  {id:10, nom:"Si leur projet est peu semblable au notre mais avec plus de visibilitée ou un autre critère que t'apprécierais, vous les rejoindrez?", description:"Si les 2 projets sont totalements diférents mais le leur a un détail dont vous appréciez vous les rejoindrez?", couleur:"bleu"}
+{id:1,nom:"Irons-nous au bout selon vous?",description:"Est ce qu'il faut accépter l'offre du Magny FC 78 sous risque d'arrêter nous même le projet?",couleur:"jaune"},
+{id:2,nom:"Le projet tiens-t-il assez la route selon-vous?",description:"Est ce que ce projet est pas trop <<fou>> ou est t'il plutôt crédible?",couleur:"jaune"},
+{id:3,nom:"Est ce que vous êtes sûr de rester jusqu'au bout du projet ACMH?",description:"Est ce que vous vous sentez capable de tenir jusqu'à la fin du projet comme dit dans la vidéo de présentation?",couleur:"jaune"},
+{id:4,nom:"Faut-il jeter l'éponge selon-vous?",description:"Faut-il arrêter ce projet?",couleur:"jaune"},
+{id:5,nom:"Vous arriverez à continuer le projet ACMH si il y en a qui partent pour Magny FC 78?",description:"Continuerez-vous si d'autres arrêterais?",couleur:"jaune"},
+{id:6,nom:"Avant d'avoir entendu le Magny FC 78, est ce qu'il faut accepter leur proposition selon-vous?",description:"Est ce qu'il faut les rejoindre, dans tout les cas?",couleur:"bleu"},
+{id:7,nom:"Avant d'avoir entendu le Magny FC 78, est ce qu'il faut refuser leur proposition selon-vous?",description:"Est ce qu'il faut ne pas les rejoindre, dans tout les cas?",couleur:"bleu"},
+{id:8,nom:"Si leur proposition est très intéressante vous quiterez l'ACMH?",description:"Serez vous prêt à partir si leur projet à eux est pas mal?",couleur:"bleu"},
+{id:9,nom:"Si leur projet est semblable au notre, vous resterez avec l'ACMH?",description:"Si l cherche à faire la même chose que nous, à quelques détails prêts, rejoindrez vous le Magny FC 78?",couleur:"bleu"},
+{id:10,nom:"Si leur projet est peu semblable au notre mais avec plus de visibilitée ou un autre critère que t'apprécierais, vous les rejoindrez?",description:"Si les 2 projets sont totalements diférents mais le leur a un détail dont vous appréciez vous les rejoindrez?",couleur:"bleu"}
 ];
 
-const STORAGE_KEY = "acmh_sondage_reponses_v2";
-let reponses = lireReponses();
-let indexActuel = trouverProchaineQuestion();
+const noms = ["Alexandre","Mathéo","Dylan","Lucas","Mathisse","Nohan","Timéo"];
+const CLE_TOKEN = "acmh_participant_token";
+const CLE_NOM = "acmh_participant_nom";
+const CLE_REPONSES = "acmh_reponses_personnelles";
+
+let token = localStorage.getItem(CLE_TOKEN);
+if(!token){
+  token = crypto.randomUUID();
+  localStorage.setItem(CLE_TOKEN,token);
+}
+
+let nomActuel = localStorage.getItem(CLE_NOM) || "";
+let reponses = {};
+let indexActuel = 0;
 let enregistrement = false;
 
-const zoneQuestion = document.getElementById("zone-question");
-const ecranFin = document.getElementById("ecran-fin");
-const boutonOui = document.getElementById("oui");
-const boutonNon = document.getElementById("non");
-const boutonSuivant = document.getElementById("suivant");
-const message = document.getElementById("message");
+const $ = id => document.getElementById(id);
 
-function lireReponses(){
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-  catch(e) { return {}; }
+function afficherMessage(texte){
+  $("message").textContent = texte;
 }
-function trouverProchaineQuestion(){
-  return questions.findIndex(q => !reponses[q.id]);
+
+async function nomsPris(){
+  const {data,error} = await db.rpc("get_taken_names",{p_token:token});
+  if(error) throw error;
+  return (data || []).map(x => x.name);
 }
-function sauvegarderReponses(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(reponses));
+
+async function actualiserNoms(){
+  const select = $("nom");
+  try{
+    const pris = await nomsPris();
+    [...select.options].forEach(option=>{
+      if(!option.value) return;
+      option.disabled = pris.includes(option.value);
+      if(option.value === nomActuel) option.disabled = false;
+    });
+    if(nomActuel) select.value = nomActuel;
+    $("etat-noms").textContent = "Les noms déjà attribués ne peuvent plus être sélectionnés.";
+  }catch(e){
+    $("etat-noms").textContent = "Impossible de vérifier les noms pour le moment.";
+  }
 }
+
+async function commencer(){
+  const choisi = $("nom").value;
+  if(!choisi){
+    $("message-identite").textContent = "Choisis d'abord ton nom.";
+    return;
+  }
+
+  $("commencer").disabled = true;
+  $("message-identite").textContent = "Vérification du nom...";
+
+  try{
+    const pris = await nomsPris();
+    if(pris.includes(choisi)){
+      $("message-identite").textContent = "Ce nom est déjà pris. Choisis-en un autre.";
+      $("commencer").disabled = false;
+      await actualiserNoms();
+      return;
+    }
+
+    nomActuel = choisi;
+    localStorage.setItem(CLE_NOM,nomActuel);
+
+    const {data,error} = await db.rpc("get_my_answers",{
+      p_name:nomActuel,
+      p_token:token
+    });
+    if(error) throw error;
+
+    reponses = {};
+    (data || []).forEach(r=>reponses[r.question_id] = r.answer);
+    localStorage.setItem(CLE_REPONSES,JSON.stringify(reponses));
+
+    $("identification").classList.add("cache");
+    $("zone-questions").classList.remove("cache");
+
+    const premiereSansReponse = questions.findIndex(q=>!reponses[q.id]);
+    if(premiereSansReponse === -1){
+      afficherFin();
+    }else{
+      indexActuel = premiereSansReponse;
+      afficherQuestion();
+    }
+  }catch(e){
+    $("message-identite").textContent = "Erreur : " + e.message;
+  }
+
+  $("commencer").disabled = false;
+}
+
 function afficherQuestion(){
-  if(indexActuel < 0 || indexActuel >= questions.length){
+  const q = questions[indexActuel];
+  if(!q){
     afficherFin();
     return;
   }
-  const q = questions[indexActuel];
-  document.getElementById("titre-question").textContent = q.nom;
-  document.getElementById("description-question").textContent = q.description;
-  document.getElementById("compteur").textContent = `QUESTION ${indexActuel+1} / ${questions.length}`;
-  document.getElementById("progression-haut").style.width = `${(indexActuel/questions.length)*100}%`;
-  document.getElementById("carte-question").classList.toggle("bleu", q.couleur === "bleu");
-  document.getElementById("resultat-question").classList.add("cache");
-  boutonOui.disabled = false;
-  boutonNon.disabled = false;
-  boutonSuivant.classList.add("cache");
-  document.getElementById("zone-choix").classList.remove("cache");
-  message.textContent = "";
+
+  $("compteur").textContent = `QUESTION ${indexActuel+1} / ${questions.length}`;
+  $("progression-haut").style.width = `${indexActuel/questions.length*100}%`;
+  $("titre-question").textContent = q.nom;
+  $("description-question").textContent = q.description;
+  $("carte-question").classList.toggle("bleu",q.couleur==="bleu");
+
+  $("oui").disabled = false;
+  $("non").disabled = false;
+  $("oui").textContent = reponses[q.id]==="oui" ? "OUI ✓" : "OUI";
+  $("non").textContent = reponses[q.id]==="non" ? "NON ✓" : "NON";
+
+  $("etat-reponse").textContent = reponses[q.id]
+    ? "Ta réponse actuelle est enregistrée. Tu peux la modifier."
+    : "Choisis ta réponse.";
+
+  $("suivant").classList.toggle("cache",!reponses[q.id]);
+  $("resultats-question").classList.add("cache");
+  afficherMessage("");
 }
+
 async function voter(reponse){
   if(enregistrement) return;
   const q = questions[indexActuel];
-  if(!q || reponses[q.id]) return;
-  enregistrement = true;
-  boutonOui.disabled = true;
-  boutonNon.disabled = true;
-  message.textContent = "Enregistrement de votre réponse…";
+  if(!q) return;
 
-  const {error} = await db.rpc("cast_answer", {
-    p_question_id: q.id,
-    p_answer: reponse
+  enregistrement = true;
+  $("oui").disabled = true;
+  $("non").disabled = true;
+  $("suivant").disabled = true;
+  afficherMessage("Enregistrement de ta réponse...");
+
+  const {error} = await db.rpc("cast_answer",{
+    p_question_id:q.id,
+    p_answer:reponse,
+    p_name:nomActuel,
+    p_token:token
   });
 
   enregistrement = false;
+  $("suivant").disabled = false;
+
   if(error){
-    boutonOui.disabled = false;
-    boutonNon.disabled = false;
-    message.textContent = "Impossible d'enregistrer la réponse : " + error.message;
+    $("oui").disabled = false;
+    $("non").disabled = false;
+    afficherMessage("Erreur : " + error.message);
     return;
   }
 
   reponses[q.id] = reponse;
-  sauvegarderReponses();
-  message.textContent = "Réponse enregistrée. Merci !";
-  document.getElementById("zone-choix").classList.add("cache");
-  boutonSuivant.classList.remove("cache");
+  localStorage.setItem(CLE_REPONSES,JSON.stringify(reponses));
+
+  $("oui").disabled = false;
+  $("non").disabled = false;
+  $("oui").textContent = reponse==="oui" ? "OUI ✓" : "OUI";
+  $("non").textContent = reponse==="non" ? "NON ✓" : "NON";
+  $("etat-reponse").textContent = "Réponse enregistrée. Tu peux encore la modifier.";
+  $("suivant").classList.remove("cache");
+  afficherMessage("Ta réponse a bien été enregistrée.");
+
   await chargerResultatsQuestion(q);
 }
-boutonOui.addEventListener("click", () => voter("oui"));
-boutonNon.addEventListener("click", () => voter("non"));
-boutonSuivant.addEventListener("click", () => {
-  indexActuel = trouverProchaineQuestion();
-  afficherQuestion();
+
+$("oui").addEventListener("click",()=>voter("oui"));
+$("non").addEventListener("click",()=>voter("non"));
+
+$("suivant").addEventListener("click",()=>{
+  if(indexActuel < questions.length-1){
+    indexActuel++;
+    afficherQuestion();
+  }else{
+    afficherFin();
+  }
 });
+
+function creerBarre(parent,label,nombre,total,type){
+  const pct = total ? nombre/total*100 : 0;
+  const ligne = document.createElement("div");
+  ligne.className = "resultat";
+
+  const titre = document.createElement("div");
+  titre.className = "resultat-titre";
+
+  const gauche = document.createElement("span");
+  gauche.textContent = label;
+
+  const droite = document.createElement("strong");
+  droite.textContent = `${nombre} vote(s) — ${pct.toFixed(1)} %`;
+
+  titre.append(gauche,droite);
+
+  const barre = document.createElement("div");
+  barre.className = "barre";
+
+  const remplissage = document.createElement("div");
+  remplissage.className = "remplissage "+type;
+  remplissage.style.width = pct+"%";
+
+  barre.appendChild(remplissage);
+  ligne.append(titre,barre);
+  parent.appendChild(ligne);
+}
 
 async function obtenirResultats(){
   const {data,error} = await db.rpc("get_results");
   if(error) throw error;
   return data || [];
 }
-function creerBarre(parent, label, nombre, total, type){
-  const pct = total ? (nombre/total)*100 : 0;
-  const ligne = document.createElement("div");
-  ligne.className = "ligne-resultat";
-  const titre = document.createElement("div");
-  titre.className = "titre-resultat";
-  const gauche = document.createElement("span");
-  gauche.textContent = label;
-  const droite = document.createElement("strong");
-  droite.textContent = `${nombre} vote(s) — ${pct.toFixed(1)} %`;
-  titre.append(gauche,droite);
-  const barre = document.createElement("div");
-  barre.className = "barre";
-  const remplissage = document.createElement("div");
-  remplissage.className = `remplissage ${type}`;
-  remplissage.style.width = `${pct}%`;
-  barre.appendChild(remplissage);
-  ligne.append(titre,barre);
-  parent.appendChild(ligne);
-}
+
 async function chargerResultatsQuestion(q){
-  const section = document.getElementById("resultat-question");
-  const barres = document.getElementById("barres-question");
-  barres.innerHTML = "";
   try{
     const data = await obtenirResultats();
-    const r = data.find(x => Number(x.question_id) === q.id);
+    const r = data.find(x=>Number(x.question_id)===q.id);
     const oui = r ? Number(r.oui_votes) : 0;
     const non = r ? Number(r.non_votes) : 0;
-    const total = oui + non;
-    creerBarre(barres,"OUI",oui,total,"oui");
-    creerBarre(barres,"NON",non,total,"non");
-    document.getElementById("total-question").textContent = `Nombre de réponses : ${total}`;
-    section.classList.remove("cache");
+    const total = oui+non;
+
+    $("barres-question").innerHTML = "";
+    creerBarre($("barres-question"),"OUI",oui,total,"oui-barre");
+    creerBarre($("barres-question"),"NON",non,total,"non-barre");
+    $("total-question").textContent = `Nombre de réponses : ${total}`;
+    $("resultats-question").classList.remove("cache");
   }catch(e){
-    message.textContent = "Votre réponse est enregistrée, mais les résultats ne peuvent pas être chargés pour le moment.";
+    afficherMessage("Réponse enregistrée, mais résultats indisponibles.");
   }
 }
+
 async function afficherFin(){
-  zoneQuestion.classList.add("cache");
-  ecranFin.classList.remove("cache");
-  const conteneur = document.getElementById("tous-resultats");
-  conteneur.innerHTML = "";
+  $("zone-questions").classList.add("cache");
+  $("ecran-fin").classList.remove("cache");
+  $("nom-fin").textContent = nomActuel;
+
+  const perso = $("mes-reponses");
+  perso.innerHTML = "";
+
+  questions.forEach((q,i)=>{
+    const item = document.createElement("article");
+    item.className = "resume";
+    const titre = document.createElement("h3");
+    titre.textContent = `${i+1}. ${q.nom}`;
+
+    const reponse = document.createElement("p");
+    reponse.className = "reponse-perso";
+    reponse.textContent = "Ta réponse : "+(reponses[q.id] || "Pas encore répondu");
+
+    item.append(titre,reponse);
+    perso.appendChild(item);
+  });
+
+  await chargerResultatsGeneraux();
+}
+
+async function chargerResultatsGeneraux(){
   try{
     const data = await obtenirResultats();
+    const conteneur = $("resultats-generaux");
+    conteneur.innerHTML = "";
     let totalGeneral = 0;
-    questions.forEach(q => {
-      const r = data.find(x => Number(x.question_id) === q.id);
+
+    questions.forEach((q,i)=>{
+      const r = data.find(x=>Number(x.question_id)===q.id);
       const oui = r ? Number(r.oui_votes) : 0;
       const non = r ? Number(r.non_votes) : 0;
-      const total = oui + non;
+      const total = oui+non;
       totalGeneral += total;
+
       const item = document.createElement("article");
-      item.className = "resume-item";
+      item.className = "resume";
+
       const titre = document.createElement("h3");
-      titre.textContent = `${q.id}. ${q.nom}`;
-      const petit = document.createElement("p");
-      petit.className = "petit";
-      petit.textContent = `Total : ${total} réponse(s)`;
-      item.append(titre,petit);
-      creerBarre(item,"OUI",oui,total,"oui");
-      creerBarre(item,"NON",non,total,"non");
+      titre.textContent = `${i+1}. ${q.nom}`;
+
+      item.appendChild(titre);
+      creerBarre(item,"OUI",oui,total,"oui-barre");
+      creerBarre(item,"NON",non,total,"non-barre");
       conteneur.appendChild(item);
     });
-    document.getElementById("total-general").textContent = `Total des réponses enregistrées sur toutes les questions : ${totalGeneral}`;
+
+    $("total-general").textContent =
+      `Total des réponses enregistrées sur les 10 questions : ${totalGeneral}`;
   }catch(e){
-    conteneur.textContent = "Impossible de charger les résultats pour le moment.";
+    $("resultats-generaux").textContent = "Impossible de charger les résultats.";
   }
 }
-afficherQuestion();
+
+$("modifier").addEventListener("click",()=>{
+  $("ecran-fin").classList.add("cache");
+  $("zone-questions").classList.remove("cache");
+  indexActuel = 0;
+  afficherQuestion();
+});
+
+$("commencer").addEventListener("click",commencer);
+actualiserNoms();
 </script>
 </body>
 </html>
+
